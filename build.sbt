@@ -1,4 +1,3 @@
-import Dependencies._
 import de.heikoseeberger.sbtheader.License
 
 ThisBuild / scalaVersion     := "3.3.6"
@@ -8,7 +7,7 @@ val PekkoVersion = "1.1.5"
 
 lazy val root = (project in file("."))
   .settings(
-    name := "toposoid-test-utils",    
+    name := "toposoid-test-utils",      
     libraryDependencies += "com.ideal.linked" %% "scala-common" % "0.7-SNAPSHOT" exclude("org.slf4j","slf4j-api"),
     libraryDependencies += "com.ideal.linked" %% "toposoid-knowledgebase-model" % "0.7-SNAPSHOT" exclude("org.slf4j","slf4j-api"),
     libraryDependencies += "com.ideal.linked" %% "toposoid-deduction-protocol-model" % "0.7-SNAPSHOT"exclude("org.slf4j","slf4j-api"),
@@ -19,7 +18,7 @@ lazy val root = (project in file("."))
     libraryDependencies += "org.apache.pekko" %% "pekko-actor-typed" % PekkoVersion exclude("org.slf4j","slf4j-api"),
     libraryDependencies += "org.apache.pekko" %% "pekko-serialization-jackson" % PekkoVersion exclude("org.slf4j","slf4j-api"),
     libraryDependencies += "org.apache.pekko" %% "pekko-slf4j" % PekkoVersion exclude("org.slf4j","slf4j-api"),
-    libraryDependencies += scalaTest % Test,
+    libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.16" % Test exclude("org.slf4j","slf4j-api"),
     libraryDependencies += "org.slf4j" % "slf4j-api" % "1.7.36" , 
     parallelExecution in Test := false
     

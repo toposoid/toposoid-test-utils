@@ -35,12 +35,41 @@ services:
       - TOPODOID_EMBEDDING_DEDUCTION_PORTS=["9103", "9105"]
       - TOPODOID_EMBEDDING_DEDUCTION_NAMES=["EmbeddingSentenceMatch", "EmbeddingWholeSentenceImageMatch"]      
       - TOPOSOID_FILE_UPLOAD_FACADE_HOST=toposoid-file-upload-facade-web
-      - TOPOSOID_FILE_UPLOAD_FACADE_PORT=9024      
+      - TOPOSOID_FILE_UPLOAD_FACADE_PORT=9024   
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015 
+    depends_on:
+      - data-accessor-redis-web
+    volumes:
+      - keyshare:/tmp/share    
+
+  redis:
+    #restart: always
+    image: redis:7.2
+    ports:
+      - "6379:6379"
+
+  data-accessor-redis-web:
+    image: toposoid/data-accessor-redis-web:0.7-SNAPSHOT
+    environment:
+      - PRIVATE_IP_ADDRESS=data-accessor-redis-web
+      - TOPOSOID_IN_MEMORY_DB_HOST=redis
+      - TOPOSOID_IN_MEMORY_DB_PORT=6379
+      - PLAY_HTTP_PORT=9015
+    ports:
+      - "9015:9015"
+    depends_on:
+      - redis
+    volumes:
+      - keyshare:/tmp/share      
+
   toposoid-sentence-parser-japanese-web:
     image: toposoid/toposoid-sentence-parser-japanese-web:0.7-SNAPSHOT
     environment:
       - PRIVATE_IP_ADDRESS=toposoid-sentence-parser-japanese-web
       - PLAY_HTTP_PORT=9001
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015 
     ports:
       - 9001:9001
   toposoid-common-nlp-japanese-web:
@@ -57,6 +86,8 @@ services:
       #- TOPOSOID_SENTENCEBERT_MODEL_JP=sentence-transformers/paraphrase-multilingual-mpnet-base-v2
       - SENTENCE_TRANSFORMERS_HOME=./models
       - PLAY_HTTP_PORT=9006
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015 
     ports:
       - 9006:9006
   toposoid-sentence-parser-english-web:
@@ -68,6 +99,8 @@ services:
       - TOPOSOID_CORENLP_HOST=corenlp
       - TOPOSOID_PARSER_SPACY_MODEL_EN=en_core_web_md
       #- TOPOSOID_PARSER_SPACY_MODEL_EN=en_core_web_lg
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015 
     ports:
       - 9007:9007
   toposoid-common-nlp-english-web:
@@ -84,6 +117,8 @@ services:
       #- TOPOSOID_SENTENCEBERT_MODEL_EN=sentence-transformers/paraphrase-multilingual-mpnet-base-v2
       - TOPOSOID_SENTENCE_TRANSFORMERS_HOME=./models
       - PLAY_HTTP_PORT=9008
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015 
     ports:
       - 9008:9008
   corenlp:
@@ -125,10 +160,12 @@ services:
       - TOPOSOID_MQ_DOCUMENT_ANALYSIS_QUENE=toposoid-document-analysis-queue.fifo
       - TOPOSOID_MQ_KNOWLEDGE_REGISTER_QUENE=toposoid-knowledge-register-queue.fifo
       - TOPOSOID_PDF_SERVICES_CLIENT_ID=__##YOUR_ADOBE_PDF_SERVICES_CLIENT_ID##__
-      - TOPOSOID_PDF_SERVICES_CLIENT_SECRET=__##YOUR_ADOBE_PDF_SERVICES_CLIENT_SECRET##__
-
+      - TOPOSOID_PDF_SERVICES_CLIENT_SECRET=__##YOUR_ADOBE_PDF_SERVICES_CLIENT_SECRET##_
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015       
     ports:
       - 9012:9012
+
 
   toposoid-common-image-recognition-web:
     image: toposoid/toposoid-common-image-recognition-web:0.7-SNAPSHOT-lowspec
@@ -136,7 +173,9 @@ services:
     environment:
       - TOPOSOID_IMAGE_RECOGNITION_VIT_MODEL=google/vit-base-patch16-224
       - TOPOSOID_IMAGE_RECOGNITION_MOBILE_VIT_MODEL=apple/mobilevit-small
-      - TOPOSOID_IMAGE_RECOGNITION_MOBILE_VIT_USE=1      -
+      - TOPOSOID_IMAGE_RECOGNITION_MOBILE_VIT_USE=1
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015      
     ports:
       - 9013:9013
 
@@ -144,6 +183,8 @@ services:
     image: toposoid/toposoid-common-table-recognition-web:0.7-SNAPSHOT    
     environment: 
       - TOPOSOID_TABLE_RECOGNITION_MODEL=tabicl 
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015      
     ports:
       - 9019:9019
 
@@ -154,6 +195,8 @@ services:
       - TOPOSOID_WEAVIATE_PORT=8080
       - TOPOSOID_WEAVIATE_SIMILARITY_THRESHOLD=0.85
       - TOPOSOID_DATA_ACCESSOR_PORT=9011
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015
     ports:
       - 9020:9011
     depends_on:
@@ -166,7 +209,7 @@ services:
       - '8080'
       - --scheme
       - http
-    image: semitechnologies/weaviate:1.21.2
+    image: cr.weaviate.io/semitechnologies/weaviate:1.26.3
     ports:
       - 8080:8080
     #volumes:
@@ -188,6 +231,8 @@ services:
       - TOPOSOID_WEAVIATE_PORT=8081
       - TOPOSOID_WEAVIATE_SIMILARITY_THRESHOLD=0.85
       - TOPOSOID_DATA_ACCESSOR_PORT=9011
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015
     ports:
       - 9021:9011
     depends_on:
@@ -201,7 +246,7 @@ services:
       - '8081'
       - --scheme
       - http
-    image: semitechnologies/weaviate:1.21.2
+    image: cr.weaviate.io/semitechnologies/weaviate:1.26.3
     ports:
       - 8081:8081
     #volumes:
@@ -225,10 +270,10 @@ services:
       - TOPOSOID_JVM_XMX=1g
       - TOPOSOID_JVM_XSS=512k
       - PLAY_HTTP_PORT=9005
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015
     ports:
       - 9005:9005
-    depends_on:
-      - clamav
 
   data-accessor-non-sentence-weaviate-web:
     image: toposoid/data-accessor-weaviate-web:0.7-SNAPSHOT
@@ -237,6 +282,8 @@ services:
       - TOPOSOID_WEAVIATE_PORT=8082
       - TOPOSOID_WEAVIATE_SIMILARITY_THRESHOLD=0.85
       - TOPOSOID_DATA_ACCESSOR_PORT=9011
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015
     ports:
       - 9022:9011
     depends_on:
@@ -272,6 +319,8 @@ services:
       - TOPOSOID_WEAVIATE_PORT=8083
       - TOPOSOID_WEAVIATE_SIMILARITY_THRESHOLD=0.85
       - TOPOSOID_DATA_ACCESSOR_PORT=9011
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015
     ports:
       - 9023:9011
     depends_on:
@@ -309,6 +358,8 @@ services:
       - TOPOSOID_CONTENTS_ADMIN_PORT=9012      
       - TOPOSOID_FILESCAN_HOST=clamav   
       - TOPOSOID_FILESCAN_PORT=3310
+      - TOPOSOID_IN_MEMORY_DB_WEB_HOST=data-accessor-redis-web 
+      - TOPOSOID_IN_MEMORY_DB_WEB_PORT=9015
     ports:
       - 9024:9024
     depends_on:
@@ -319,3 +370,5 @@ services:
     container_name: clamav
     ports:
       - "3310:3310"    
+volumes:
+  keyshare:

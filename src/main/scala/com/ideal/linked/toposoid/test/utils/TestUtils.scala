@@ -169,7 +169,7 @@ object TestUtils {
       val query3 = s"MATCH (n) WHERE n.documentId = '${knowledgeForParser.knowledge.knowledgeForDocument.id}' DELETE n"
       neo4JUtils.executeQuery(query3, transversalState)
       //FeatureVectorizer.removeVectorByPropositionId(knowledgeForParser, transversalState)
-      FeatureVectorizer.removeAllVectorByDocumentId(knowledgeForParser.knowledge.knowledgeForDocument.id, List(knowledgeForParser.propositionId), transversalState)
+      if(!knowledgeForParser.knowledge.knowledgeForDocument.id.equals("")) FeatureVectorizer.removeAllVectorByDocumentId(knowledgeForParser.knowledge.knowledgeForDocument.id, List(knowledgeForParser.propositionId), transversalState)
     })
   }
   
