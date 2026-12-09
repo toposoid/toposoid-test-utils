@@ -32,7 +32,8 @@ jobs:
             docker rmi --force toposoid/toposoid-common-table-recognition-web:${{ env.PJ_VERSION }}> /dev/null 2>&1 && :
             docker rmi --force toposoid/data-accessor-mysql-web:${{ env.PJ_VERSION }}> /dev/null 2>&1 && :
             docker rmi --force toposoid/data-accessor-neo4j-web:${{ env.PJ_VERSION }}> /dev/null 2>&1 && :
-            docker rmi --force toposoid/data-accessor-weaviate-web:${{ env.PJ_VERSION }}> /dev/null 2>&1 && :          
+            docker rmi --force toposoid/data-accessor-weaviate-web:${{ env.PJ_VERSION }}> /dev/null 2>&1 && :
+            docker rmi --force toposoid/data-accessor-redis-web:${{ env.PJ_VERSION }}> /dev/null 2>&1 && :          
             docker images
             docker system prune -f
             docker volume prune -f
@@ -43,7 +44,8 @@ jobs:
             for i in {1..10}; do echo "PING" | nc -w 5 localhost 3310 | grep -q "PONG" && { echo "OK!"; break; } || { echo "NG ($i/10) RETRY..."; sleep 2; [ $i -eq 10 ] && exit 1; }; done
             docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && sbt headerCheck"
             docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && sbt test:headerCheck"
-            docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && sbt compile"            
+            docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && sbt compile"
+            docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && mv /tmp/share/public_key.pem ./"        
             sleep 60
             docker compose -f docker-compose-workflow.yml exec -T ${{ env.PJ_REPO }} bash -c "cd ${{ env.PJ_REPO }} && sbt 'testOnly **.*JapaneseTest'"
             docker compose -f docker-compose-workflow.yml rm -fsv toposoid-common-nlp-japanese-web
