@@ -5,9 +5,9 @@ The main implementation of this project is Registering and deleting test data.
 [![Test And Build](https://github.com/toposoid/toposoid-test-utils/actions/workflows/action.yml/badge.svg)](https://github.com/toposoid/toposoid-test-utils/actions/workflows/action.yml)
 
 ## Requirements
-Scala version 2.13.x,   
+Scala version 3.3.6,   
 Sbt version 1.9.0.
-Neo4j version 4.x
+Neo4j version 4.4.x
 
 ## Setup
 ```
