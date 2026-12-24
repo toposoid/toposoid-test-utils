@@ -1,0 +1,20 @@
+name: Build
+on:
+  push:
+    branches:
+      - feature
+    paths-ignore:
+      - 'README.md'      
+  workflow_dispatch:
+env:
+  PJ_ACTOR: toposoid
+  PJ_REPO: toposoid-test-utils
+  PJ_BRANCH: feature
+  PJ_VERSION: 0.7-SNAPSHOT
+jobs:
+  unit-test_toposoid-test-utils-amd64:    
+    uses: ./.github/workflows/action-amd64.yml
+    secrets: inherit  
+  unit-test_toposoid-test-utils-arm64:
+    uses: ./.github/workflows/action-arm64.yml
+    secrets: inherit      
