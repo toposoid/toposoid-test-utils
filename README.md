@@ -2,7 +2,7 @@
 This is a common library used by Linked Ideal LLC. in Scala projects.
 The main implementation of this project is Registering and deleting test data.
 
-[![Test And Build](https://github.com/toposoid/toposoid-test-utils/actions/workflows/action.yml/badge.svg)](https://github.com/toposoid/toposoid-test-utils/actions/workflows/action.yml)
+[![.github/workflows/action-main.yml](https://github.com/toposoid/toposoid-test-utils/actions/workflows/action-main.yml/badge.svg)](https://github.com/toposoid/toposoid-test-utils/actions/workflows/action-main.yml)
 
 ## Requirements
 Scala version 3.3.6,   
